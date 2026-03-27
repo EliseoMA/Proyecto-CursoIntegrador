@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EsSalud Kaelin - Gestión de Citas</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>EsSalud Kaelin - VMT</h1>
+    <p>Sistema de Gestión de Citas y Personal</p>
+</header>
+
+<nav>
+    <a href="inicio.html">Inicio</a>
+    <a href="agendar_cita.html">Agendar Cita</a>
+    <a href="personal_medico.html">Personal</a>
+    <a href="reportes.html">Reportes</a>
+</nav>
+
+<div class="container">
+
+    <div class="card" id="agendar_cita">
+        <h3>Agendar Cita</h3>
+        <form>
+            <input type="text" placeholder="Nombre del paciente">
+            <input type="text" placeholder="DNI">
+            <select id="especialidad" name="especialidad">
+                <option value="">Seleccionar especialidad</option>
+                <option value="Medicina General">Medicina General</option>
+                <option value="Pediatría">Pediatría</option>
+                <option value="Cardiología">Cardiología</option>
+            </select>
+            <select id="medico" name="medico">
+                <option value="">Seleccionar médico disponible</option>
+            </select>
+            <select id="lugar" name="lugar">
+                <option value="">Seleccionar lugar de atención</option>
+                <option value="Hospital">Hospital</option>
+                <option value="Policlínico">Policlínico</option>
+            </select>
+            <select id="modulo" name="modulo">
+                <option value="">Seleccionar módulo</option>
+            </select>
+            <input type="datetime-local" id="fecha_hora" readonly>
+            <button type="submit">Agendar</button>
+        </form>
+    </div>
+
+    <div class="card" id="fechas_disponibles">
+        <h3>Fechas y Horarios Disponibles</h3>
+        <div id="lista_fechas">
+            <p>Selecciona un médico para ver las fechas y horarios disponibles.</p>
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    <p>© 2026 EsSalud Kaelin VMT</p>
+</footer>
+
+<script>
+    // Objeto que agrupa médicos por especialidad (en producción, se cargaría desde la base de datos)
+    const medicos = {
+        "Medicina General": [
+            { nombre: "Dr. Luis Ramírez", especialidad: "Medicina General" },
+            { nombre: "Dra. Patricia Mendoza", especialidad: "Medicina General" }
+        ],
+        "Pediatría": [
+            { nombre: "Dra. Elena Suárez", especialidad: "Pediatría" },
+            { nombre: "Dr. Carlos Torres", especialidad: "Pediatría" }
+        ],
+        "Cardiología": [
+            { nombre: "Dr. Jorge Méndez", especialidad: "Cardiología" },
+            { nombre: "Dra. Elena Paredes", especialidad: "Cardiología" }
+        ]
+    };
+
+    // Fechas disponibles por médico (ejemplo estático; en backend, calcular dinámicamente)
+    const fechasDisponibles = {
+        "Dr. Luis Ramírez": ["2026-03-28", "2026-03-31", "2026-04-02", "2026-04-05"],
+        "Dra. Patricia Mendoza": ["2026-03-29", "2026-04-01", "2026-04-03", "2026-04-06"],
+        "Dra. Elena Suárez": ["2026-03-30", "2026-04-02", "2026-04-04", "2026-04-07"],
+        "Dr. Carlos Torres": ["2026-03-31", "2026-04-03", "2026-04-05", "2026-04-08"],
+        "Dr. Jorge Méndez": ["2026-04-01", "2026-04-04", "2026-04-06", "2026-04-09"],
+        "Dra. Elena Paredes": ["2026-04-02", "2026-04-05", "2026-04-07", "2026-04-10"]
+    };
+
+    // Citas ya programadas para marcar slots ocupados (en producción, consultar base de datos)
+    const citasProgramadas = [
+        { nombre: "Juan Pérez García", dni: "12345678", especialidad: "Medicina General", medico: "Dr. Luis Ramírez", fecha: "2026-03-28", hora: "08:00", lugar: "Hospital", modulo: "M-101" },
+        { nombre: "María López Rodríguez", dni: "87654321", especialidad: "Pediatría", medico: "Dra. Elena Suárez", fecha: "2026-03-30", hora: "08:30", lugar: "Policlínico", modulo: "P-05" },
+        { nombre: "Carlos Mendoza Flores", dni: "45678901", especialidad: "Cardiología", medico: "Dr. Jorge Méndez", fecha: "2026-04-01", hora: "10:00", lugar: "Hospital", modulo: "M-205" },
+        { nombre: "Ana Martínez Santos", dni: "23456789", especialidad: "Medicina General", medico: "Dr. Luis Ramírez", fecha: "2026-03-28", hora: "08:15", lugar: "Hospital", modulo: "M-101" },
+        { nombre: "Roberto Fernández Díaz", dni: "56789012", especialidad: "Cardiología", medico: "Dr. Jorge Méndez", fecha: "2026-04-01", hora: "13:30", lugar: "Hospital", modulo: "M-205" },
+        { nombre: "Laura Gómez Vega", dni: "34567890", especialidad: "Medicina General", medico: "Dr. Luis Ramírez", fecha: "2026-03-31", hora: "10:30", lugar: "Policlínico", modulo: "P-02" },
+        { nombre: "Pedro Ruiz Morales", dni: "78901234", especialidad: "Pediatría", medico: "Dra. Elena Suárez", fecha: "2026-03-30", hora: "13:15", lugar: "Hospital", modulo: "M-305" },
+        { nombre: "Sofia Castro Lima", dni: "90123456", especialidad: "Cardiología", medico: "Dra. Elena Paredes", fecha: "2026-04-02", hora: "11:30", lugar: "Policlínico", modulo: "P-08" },
+        { nombre: "Miguel Torres Silva", dni: "11223344", especialidad: "Medicina General", medico: "Dra. Patricia Mendoza", fecha: "2026-03-29", hora: "11:00", lugar: "Hospital", modulo: "M-102" },
+        { nombre: "Isabel Vargas Peña", dni: "55667788", especialidad: "Pediatría", medico: "Dr. Carlos Torres", fecha: "2026-03-31", hora: "09:45", lugar: "Policlínico", modulo: "P-04" }
+    ];
+
+    // Generar citasOcupadas desde citasProgramadas para marcar slots ocupados
+    const citasOcupadas = {};
+    citasProgramadas.forEach(cita => {
+        if (!citasOcupadas[cita.medico]) {
+            citasOcupadas[cita.medico] = {};
+        }
+        if (!citasOcupadas[cita.medico][cita.fecha]) {
+            citasOcupadas[cita.medico][cita.fecha] = [];
+        }
+        citasOcupadas[cita.medico][cita.fecha].push(cita.hora);
+    });
+
+    // Módulos disponibles por lugar (Hospital: M-series, Policlínico: P-series)
+    const modulosPorLugar = {
+        "Hospital": [
+            { value: "M-101", label: "Módulo M-101" },
+            { value: "M-102", label: "Módulo M-102" },
+            { value: "M-205", label: "Módulo M-205" },
+            { value: "M-305", label: "Módulo M-305" }
+        ],
+        "Policlínico": [
+            { value: "P-02", label: "Módulo P-02" },
+            { value: "P-04", label: "Módulo P-04" },
+            { value: "P-05", label: "Módulo P-05" },
+            { value: "P-08", label: "Módulo P-08" }
+        ]
+    };
+
+    // Referencias a elementos del DOM
+    const especialidadSelect = document.getElementById("especialidad");
+    const medicoSelect = document.getElementById("medico");
+    const lugarSelect = document.getElementById("lugar");
+    const moduloSelect = document.getElementById("modulo");
+    const listaFechas = document.getElementById("lista_fechas");
+    const fechaHoraInput = document.getElementById("fecha_hora");
+
+    // Función para actualizar la lista de médicos basada en la especialidad seleccionada
+    function actualizarMedicos() {
+        const especialidad = especialidadSelect.value;
+        medicoSelect.innerHTML = "<option value=''>Seleccionar médico disponible</option>";
+
+        if (especialidad && medicos[especialidad]) {
+            medicos[especialidad].forEach(medico => {
+                const option = document.createElement("option");
+                option.value = medico.nombre;
+                option.textContent = `${medico.nombre} - ${medico.especialidad}`;
+                medicoSelect.appendChild(option);
+            });
+        }
+        actualizarFechas(); // Actualizar fechas al cambiar médico
+    }
+
+    // Función para mostrar fechas y horarios disponibles para el médico seleccionado
+    function actualizarFechas() {
+        const medico = medicoSelect.value;
+        listaFechas.innerHTML = "";
+
+        if (medico && fechasDisponibles[medico]) {
+            fechasDisponibles[medico].forEach(fecha => {
+                const fechaDiv = document.createElement("div");
+                fechaDiv.innerHTML = `<h4>${fecha}</h4>`;
+                const ul = document.createElement("ul");
+
+                // Generar horarios cada 15 minutos de 08:00 a 14:00, excluyendo almuerzo 12:00-12:30
+                for (let hora = 8; hora < 14; hora++) {
+                    for (let minuto = 0; minuto < 60; minuto += 15) {
+                        // Excluir almuerzo: 12:00 y 12:15
+                        if (hora === 12 && minuto < 30) continue;
+
+                        const horaStr = hora.toString().padStart(2, '0');
+                        const minutoStr = minuto.toString().padStart(2, '0');
+                        const horarioStr = `${horaStr}:${minutoStr}`;
+                        const horario = `${fecha}T${horarioStr}`;
+
+                        const li = document.createElement("li");
+                        const button = document.createElement("button");
+                        button.textContent = horarioStr;
+
+                        // Verificar si está ocupado
+                        const ocupado = citasOcupadas[medico] && citasOcupadas[medico][fecha] && citasOcupadas[medico][fecha].includes(horarioStr);
+                        if (ocupado) {
+                            button.classList.add("ocupado");
+                            button.disabled = true;
+                        } else {
+                            button.onclick = () => seleccionarHorario(horario);
+                        }
+
+                        li.appendChild(button);
+                        ul.appendChild(li);
+                    }
+                }
+
+                fechaDiv.appendChild(ul);
+                listaFechas.appendChild(fechaDiv);
+            });
+        } else {
+            listaFechas.innerHTML = "<p>Selecciona un médico para ver las fechas y horarios disponibles.</p>";
+        }
+    }
+
+    // Función para seleccionar un horario y asignarlo al input oculto
+    function seleccionarHorario(horario) {
+        fechaHoraInput.value = horario;
+    }
+
+    // Función para actualizar módulos basados en el lugar seleccionado
+    function actualizarModulos() {
+        const lugar = lugarSelect.value;
+        moduloSelect.innerHTML = "<option value=''>Seleccionar módulo</option>";
+
+        if (lugar && modulosPorLugar[lugar]) {
+            modulosPorLugar[lugar].forEach(modulo => {
+                const option = document.createElement("option");
+                option.value = modulo.value;
+                option.textContent = modulo.label;
+                moduloSelect.appendChild(option);
+            });
+        }
+    }
+
+    // Event listeners para actualizar dinámicamente
+    especialidadSelect.addEventListener("change", actualizarMedicos);
+    medicoSelect.addEventListener("change", actualizarFechas);
+    lugarSelect.addEventListener("change", actualizarModulos);
+    actualizarMedicos(); // Inicializar
+</script>
+
+<!-- ================= BACKEND ================= -->
+
+<!-- 
+Para conectar la página de agendamiento a MySQL, integrar con el backend de inicio.html.
+
+PASOS PARA AGENDAR CITAS:
+1. Al enviar el formulario, enviar datos a POST /api/citas.
+2. En el backend, validar disponibilidad consultando citas existentes.
+3. Si disponible, insertar en tabla 'citas'.
+4. Devolver respuesta al frontend.
+
+EJEMPLO DE FUNCIÓN EN JS PARA ENVIAR DATOS (agregar al script):
+function agendarCita(citaData) {
+    fetch('/api/citas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(citaData)
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.id) { // Asumiendo que devuelve el objeto con ID
+            alert('Cita agendada exitosamente');
+            // Recargar lista de fechas o redirigir
+            location.reload();
+        } else {
+            alert('Error al agendar cita: ' + (data.message || 'Horario ocupado'));
+        }
+    })
+    .catch(err => console.error('Error:', err));
+}
+
+// En el formulario, agregar event listener:
+document.querySelector('#agendar_cita form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const cita = {
+        nombre: formData.get('nombre'), // Asumiendo inputs con name
+        dni: formData.get('dni'),
+        especialidad: formData.get('especialidad'),
+        medico: formData.get('medico'),
+        lugar: formData.get('lugar'),
+        modulo: formData.get('modulo'),
+        fecha: new Date(fechaHoraInput.value).toISOString().split('T')[0], // Extraer fecha
+        hora: new Date(fechaHoraInput.value).toISOString().split('T')[1].substring(0,5) // Extraer hora
+    };
+    agendarCita(cita);
+});
+
+Para cargar médicos y fechas dinámicamente, hacer fetch a GET /api/medicos y calcular fechas disponibles en el backend.
+-->
+
+</body>
+</html>

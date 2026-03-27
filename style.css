@@ -1,0 +1,194 @@
+/* 
+Archivo de estilos CSS para la aplicación EsSalud Kaelin.
+Define el diseño general, colores, layouts y estilos específicos para cada página.
+Usa colores azul (#0077b6, #023e8a) para branding, y grises para fondos neutros.
+Para el backend, ver los comentarios en los archivos HTML, que incluyen ejemplos completos de integración con Java y MySQL.
+*/
+
+body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #f4f6f9;
+        }
+
+        header {
+            background-color: #0077b6;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        nav {
+            background-color: #023e8a;
+            padding: 10px;
+            display: flex;
+            justify-content: space-around;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background-color: #0077b6;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #023e8a;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        table thead {
+            background-color: #0077b6;
+            color: white;
+        }
+
+        table th, table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        table tbody tr:hover {
+            background-color: #f0f0f0;
+        }
+
+        table tbody tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        /* Estilos específicos para agendar_cita */
+        #agendar_cita form {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            align-items: center;
+        }
+
+        #agendar_cita form h4,
+        #agendar_cita form p {
+            grid-column: 1 / -1;
+        }
+
+        #agendar_cita input,
+        #agendar_cita select,
+        #agendar_cita button {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        #agendar_cita button {
+            margin-top: 0;
+            grid-column: 1 / -1;
+        }
+
+        /* Estilos para fechas disponibles */
+        #fechas_disponibles {
+            margin-top: 20px;
+        }
+
+        #fechas_disponibles h3 {
+            margin-bottom: 12px;
+        }
+
+        #lista_fechas h4 {
+            margin: 10px 0 5px 0;
+            color: #0077b6;
+        }
+
+        #lista_fechas ul {
+            list-style: none;
+            padding: 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        #lista_fechas li {
+            margin: 0;
+        }
+
+        #lista_fechas button {
+            background-color: #f0f8ff;
+            border: 1px solid #0077b6;
+            color: #0077b6;
+            padding: 6px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        #lista_fechas button:hover {
+            background-color: #0077b6;
+            color: white;
+        }
+
+        #lista_fechas button.ocupado {
+            background-color: #dc3545;
+            border-color: #dc3545;
+            color: white;
+            cursor: not-allowed;
+        }
+
+        #lista_fechas button.ocupado:hover {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        /* Estilos específicos para personal_medico */
+        #personal_medico form {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            align-items: center;
+        }
+
+        #personal_medico input,
+        #personal_medico select,
+        #personal_medico button {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        #personal_medico button {
+            margin-top: 0;
+            grid-column: 1 / -1;
+        }
+
+        footer {
+            text-align: center;
+            padding: 10px;
+            background-color: #0077b6;
+            color: white;
+        }

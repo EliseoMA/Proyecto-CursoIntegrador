@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EsSalud Kaelin - Gestión de Citas</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>EsSalud Kaelin - VMT</h1>
+    <p>Sistema de Gestión de Citas y Personal</p>
+</header>
+
+<nav>
+    <a href="inicio.html">Inicio</a>
+    <a href="agendar_cita.html">Agendar Cita</a>
+    <a href="personal_medico.html">Personal</a>
+    <a href="reportes.html">Reportes</a>
+</nav>
+
+<div class="container">
+
+    <div class="card" id="personal_medico">
+        <h3>Registrar Médico</h3>
+        <form>
+            <input type="text" id="nombre_medico" placeholder="Nombre del médico" required>
+            <input type="text" id="dni_medico" placeholder="DNI" required>
+            <select id="especialidad" name="especialidad" required>
+                <option value="">Seleccionar especialidad</option>
+                <option value="Medicina General">Medicina General</option>
+                <option value="Pediatría">Pediatría</option>
+                <option value="Cardiología">Cardiología</option>
+            </select>
+            <select id="lugar" name="lugar" required>
+                <option value="">Seleccionar lugar de atención</option>
+                <option value="Hospital">Hospital</option>
+                <option value="Policlínico">Policlínico</option>
+            </select>
+            <select id="modulo" name="modulo" required>
+                <option value="">Seleccionar módulo</option>
+            </select>
+            <select id="horario" name="horario" required>
+                <option value="">Seleccionar horario de atención</option>
+                <option value="Mañana">Mañana (8:00 - 14:00)</option>
+                <option value="Tarde">Tarde (14:00 - 20:00)</option>
+            </select>
+            <button type="submit">Agregar Médico</button>
+        </form>
+    </div>
+
+    <div class="card" id="citas_agendadas">
+        <h3>Médicos Registrados</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Médico</th>
+                    <th>DNI</th>
+                    <th>Especialidad</th>
+                    <th>Lugar</th>
+                    <th>Módulo</th>
+                    <th>Horario de Atención</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Los médicos se cargarán aquí -->
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<footer>
+    <p>© 2026 EsSalud Kaelin VMT</p>
+</footer>
+
+<!-- ================= BACKEND ================= -->
+
+<!-- ESPACIO PARA CONEXIÓN MYSQL -->
+<!-- 
+Ejemplo (Java - JDBC):
+Connection conn = DriverManager.getConnection(
+    "jdbc:mysql://localhost:3306/essalud", "usuario", "password"
+);
+-->
+
+<!-- ESPACIO PARA SERVLETS / API JAVA -->
+<!--
+@PostMapping("/agendar")
+public ResponseEntity<?> agendarCita(@RequestBody Cita cita) {
+    // lógica para guardar en MySQL
+}
+-->
+
+<script>
+    // Módulos disponibles por lugar (Hospital: M-series, Policlínico: P-series)
+    const modulosPorLugar = {
+        "Hospital": [
+            { value: "M-101", label: "Módulo M-101" },
+            { value: "M-102", label: "Módulo M-102" },
+            { value: "M-205", label: "Módulo M-205" },
+            { value: "M-305", label: "Módulo M-305" }
+        ],
+        "Policlínico": [
+            { value: "P-02", label: "Módulo P-02" },
+            { value: "P-04", label: "Módulo P-04" },
+            { value: "P-05", label: "Módulo P-05" },
+            { value: "P-08", label: "Módulo P-08" }
+        ]
+    };
+
+    // Referencias a elementos del DOM
+    const formMedico = document.querySelector('#personal_medico form');
+    const tablaMedicos = document.querySelector('#citas_agendadas tbody');
+    const lugarSelect = document.getElementById('lugar');
+    const moduloSelect = document.getElementById('modulo');
+
+    // Función para actualizar módulos dinámicamente según el lugar seleccionado
+    function actualizarModulos() {
+        const lugarSeleccionado = lugarSelect.value;
+        moduloSelect.innerHTML = '<option value="">Seleccionar módulo</option>';
+
+        if (lugarSeleccionado && modulosPorLugar[lugarSeleccionado]) {
+            modulosPorLugar[lugarSeleccionado].forEach(modulo => {
+                const option = document.createElement('option');
+                option.value = modulo.value;
+                option.textContent = modulo.label;
+                moduloSelect.appendChild(option);
+            });
+        }
+    }
+
+    // Event listener para actualizar módulos al cambiar lugar
+    lugarSelect.addEventListener('change', actualizarModulos);
+
+    // Event listener para manejar el envío del formulario de registro de médico
+    formMedico.addEventListener('submit', function(event) {
+        event.preventDefault(); // Prevenir envío por defecto
+
+        // Obtener valores del formulario
+        const nombre = document.getElementById('nombre_medico').value.trim();
+        const dni = document.getElementById('dni_medico').value.trim();
+        const especialidad = document.getElementById('especialidad').value;
+        const lugar = lugarSelect.value;
+        const modulo = moduloSelect.value;
+        const horario = document.getElementById('horario').value;
+
+        // Validar que todos los campos estén completos
+        if (!nombre || !dni || !especialidad || !lugar || !modulo || !horario) {
+            alert('Completa todos los datos del médico antes de agregar.');
+            return;
+        }
+
+        // Crear fila en la tabla
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${nombre}</td>
+            <td>${dni}</td>
+            <td>${especialidad}</td>
+            <td>${lugar}</td>
+            <td>${modulo}</td>
+            <td>${horario}</td>
+        `;
+
+        tablaMedicos.appendChild(row);
+
+        // Guardar en localStorage (en producción, enviar a backend)
+        let medicos = JSON.parse(localStorage.getItem('medicosRegistrados') || '[]');
+        medicos.push({ nombre, dni, especialidad, lugar, modulo, horario });
+        localStorage.setItem('medicosRegistrados', JSON.stringify(medicos));
+
+        // Resetear formulario
+        formMedico.reset();
+        moduloSelect.innerHTML = '<option value="">Seleccionar módulo</option>';
+    });
+
+    // Cargar médicos al cargar la página
+    window.addEventListener('load', function() {
+        const data = localStorage.getItem('medicosRegistrados');
+        if (!data) {
+            // Agregar médicos iniciales si no hay datos
+            const initialMedicos = [
+                { nombre: 'Dr. Luis Ramírez', dni: '12345678', especialidad: 'Medicina General', lugar: 'Hospital', modulo: 'M-101', horario: 'Mañana' },
+                { nombre: 'Dra. Elena Suárez', dni: '87654321', especialidad: 'Pediatría', lugar: 'Policlínico', modulo: 'P-05', horario: 'Mañana' },
+                { nombre: 'Dr. Jorge Méndez', dni: '45678901', especialidad: 'Cardiología', lugar: 'Hospital', modulo: 'M-205', horario: 'Mañana' }
+            ];
+            localStorage.setItem('medicosRegistrados', JSON.stringify(initialMedicos));
+            initialMedicos.forEach(medico => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${medico.nombre}</td>
+                    <td>${medico.dni}</td>
+                    <td>${medico.especialidad}</td>
+                    <td>${medico.lugar}</td>
+                    <td>${medico.modulo}</td>
+                    <td>${medico.horario}</td>
+                `;
+                tablaMedicos.appendChild(row);
+            });
+        } else {
+            // Cargar médicos existentes
+            const medicos = JSON.parse(data);
+            medicos.forEach(medico => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${medico.nombre}</td>
+                    <td>${medico.dni}</td>
+                    <td>${medico.especialidad}</td>
+                    <td>${medico.lugar}</td>
+                    <td>${medico.modulo}</td>
+                    <td>${medico.horario}</td>
+                `;
+                tablaMedicos.appendChild(row);
+            });
+        }
+    });
+</script>
+
+<!-- ================= BACKEND ================= -->
+
+<!-- 
+Para conectar el registro de médicos a MySQL, integrar con el backend de inicio.html.
+
+PASOS PARA REGISTRAR MÉDICOS:
+1. Al enviar el formulario, enviar datos a un endpoint REST (ej. POST /api/medicos).
+2. En el backend, validar datos y insertar en tabla 'medicos'.
+3. Devolver respuesta de éxito/error.
+
+EJEMPLO DE FUNCIÓN EN JS PARA ENVIAR DATOS (agregar al script):
+function registrarMedico(medicoData) {
+    fetch('/api/medicos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(medicoData)
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.id) { // Asumiendo respuesta con ID
+            alert('Médico registrado exitosamente');
+            // Recargar tabla
+            location.reload();
+        } else {
+            alert('Error al registrar médico: ' + (data.message || 'Datos inválidos'));
+        }
+    })
+    .catch(err => console.error('Error:', err));
+}
+
+// En el formulario, reemplazar el código de localStorage por:
+formMedico.addEventListener('submit', function(event) {
+    event.preventDefault();
+    const medico = {
+        nombre: document.getElementById('nombre_medico').value,
+        dni: document.getElementById('dni_medico').value,
+        especialidad: document.getElementById('especialidad').value,
+        lugar: lugarSelect.value,
+        modulo: moduloSelect.value,
+        horario: document.getElementById('horario').value
+    };
+    registrarMedico(medico);
+    formMedico.reset();
+    moduloSelect.innerHTML = '<option value="">Seleccionar módulo</option>';
+});
+
+// Para cargar médicos, hacer fetch a GET /api/medicos al cargar la página.
+window.addEventListener('load', function() {
+    fetch('/api/medicos')
+        .then(res => res.json())
+        .then(data => {
+            data.forEach(medico => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${medico.nombre}</td>
+                    <td>${medico.dni}</td>
+                    <td>${medico.especialidad}</td>
+                    <td>${medico.lugar}</td>
+                    <td>${medico.modulo}</td>
+                    <td>${medico.horario}</td>
+                `;
+                tablaMedicos.appendChild(row);
+            });
+        });
+});
+-->
+
+</body>
+</html>
